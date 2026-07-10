@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Celestial Arcana - Daily Insight</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <script type="importmap">
+      {
+        "imports": {
+          "@google/generative-ai": "https://esm.run/@google/generative-ai"
+        }
+      }
+    </script>
+
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "inverse-surface": "#e5e2db",
+              "on-secondary": "#3a2754",
+              "primary-container": "#2d0b5a",
+              "primary-fixed": "#ecdcff",
+              "on-primary": "#3d1f6a",
+              "on-primary-fixed": "#270254",
+              "surface-dim": "#131410",
+              "on-error": "#690005",
+              "secondary-container": "#54406e",
+              "secondary": "#d5bcf3",
+              "surface-container-high": "#2a2a26",
+              "on-background": "#e5e2db",
+              "surface-bright": "#3a3935",
+              "outline-variant": "#4a4550",
+              "tertiary": "#e9c349",
+              "surface-container": "#20201c",
+              "primary-fixed-dim": "#d6baff",
+              "tertiary-container": "#cca730",
+              "surface": "#131410",
+              "on-tertiary-fixed": "#241a00",
+              "on-surface-variant": "#ccc4d1",
+              "on-surface": "#e5e2db",
+              "on-secondary-container": "#c7aee4",
+              "background": "#131410",
+              "error-container": "#93000a",
+              "on-secondary-fixed": "#24113d",
+              "on-error-container": "#ffdad6",
+              "on-primary-fixed-variant": "#543782",
+              "surface-tint": "#d6baff",
+              "surface-variant": "#353530",
+              "surface-container-highest": "#353530",
+              "surface-container-low": "#1c1c18",
+              "on-tertiary-fixed-variant": "#574500",
+              "error": "#ffb4ab",
+              "primary": "#d6baff",
+              "inverse-on-surface": "#31312c",
+              "tertiary-fixed": "#ffe088",
+              "tertiary-fixed-dim": "#e9c349",
+              "on-tertiary": "#3c2f00",
+              "on-secondary-fixed-variant": "#513e6c",
+              "surface-container-lowest": "#0e0e0b",
+              "outline": "#958e9b",
+              "secondary-fixed": "#eddcff",
+              "on-tertiary-container": "#4f3e00",
+              "secondary-fixed-dim": "#d5bcf3",
+              "inverse-primary": "#6d4f9c",
+              "on-primary-container": "#987aca"
+            },
+            borderRadius: {
+              "DEFAULT": "0.25rem",
+              "lg": "0.5rem",
+              "xl": "0.75rem",
+              "2xl": "1rem",
+              "3xl": "1.5rem",
+              "full": "9999px"
+            },
+            spacing: {
+              "container-padding-mobile": "20px",
+              "container-padding-desktop": "40px",
+              "section-gap": "64px",
+              "unit": "8px",
+              "gutter": "24px"
+            },
+            fontFamily: {
+              "headline": ["Playfair Display", "serif"],
+              "body": ["Hanken Grotesk", "sans-serif"]
+            }
+          },
+        },
+      }
+    </script>
+    <style>
+        body {
+            background-color: #0e0f0c;
+            overflow-x: hidden;
+            font-family: 'Hanken Grotesk', sans-serif;
+        }
+        
+        .celestial-nebula {
+            background: radial-gradient(circle at 50% 50%, #200742 0%, #0e0f0c 80%);
+        }
+
+        /* Glassmorphism Styles */
+        .glass-card {
+            backdrop-filter: blur(16px);
+            background: rgba(45, 11, 90, 0.25);
+            border: 1px solid rgba(233, 195, 73, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .glass-card-hover {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card-hover:hover {
+            border-color: rgba(233, 195, 73, 0.45);
+            box-shadow: 0 0 25px rgba(214, 186, 255, 0.2);
+            transform: translateY(-6px) scale(1.01);
+        }
+
+        /* Custom Starry Background */
+        #stars-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* 3D Card Flip Mechanics */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        .tarot-back-pattern {
+            background: linear-gradient(135deg, #1d073a 0%, #0c001c 100%);
+            position: relative;
+        }
+
+        .tarot-back-pattern::before {
+            content: '';
+            position: absolute;
+            inset: 8px;
+            border: 1px solid rgba(233, 195, 73, 0.25);
+            border-radius: 8px;
+        }
+
+        .tarot-back-pattern::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, rgba(233, 195, 73, 0.15) 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+
+        /* Shimmer & Particle effects */
+        .moon-phase-anim {
+            animation: rotate-moon 12s linear infinite;
+        }
+
+        @keyframes rotate-moon {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Customize scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(14, 15, 12, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(233, 195, 73, 0.3);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(233, 195, 73, 0.6);
+        }
+    </style>
+</head>
+<body class="font-body text-on-surface celestial-nebula min-h-screen flex flex-col relative select-none">
+    
+    <!-- Star Canvas Background -->
+    <canvas id="stars-canvas"></canvas>
+
+    <!-- Top Navigation Bar -->
+    <header class="fixed top-0 w-full z-50 bg-surface-dim/40 backdrop-blur-xl border-b border-tertiary/15 shadow-[0_4px_30px_rgba(0,0,0,0.1)] flex items-center justify-between px-6 h-16">
+        <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-tertiary animate-pulse" style="font-size: 28px;">star_rate</span>
+        </div>
+        <h1 class="font-headline font-bold text-lg md:text-xl text-tertiary tracking-[0.25em] uppercase pl-4">Celestial Arcana</h1>
+        <div class="flex items-center gap-2">
+            <button onclick="switchTab('settings')" class="active:scale-95 transition-transform p-2 hover:bg-white/5 rounded-full">
+                <span class="material-symbols-outlined text-tertiary" style="font-size: 24px;">settings</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow pt-24 pb-32 px-4 md:px-8 max-w-7xl mx-auto w-full flex flex-col items-center relative z-10">
+        
+        <!-- Tab 1: Daily Draw -->
+        <section id="tab-draw" class="w-full flex flex-col items-center justify-center">
+            <div class="text-center mb-6 space-y-3 fade-in">
+                <h2 class="font-headline text-3xl md:text-4xl text-on-surface font-semibold">Daily Insight</h2>
+                <p class="text-on-surface-variant max-w-md mx-auto text-sm md:text-base font-light">
+                    Focus on a question, query, or path. Type it below to receive an AI-guided cosmic tarot reading.
+                </p>
+                
+                <!-- Focus Question Input Field -->
+                <div class="max-w-md mx-auto pt-2 pb-1 relative">
+                    <input id="user-question" type="text" class="w-full bg-black/45 border border-tertiary/20 rounded-full px-6 py-3 text-sm text-on-surface placeholder:text-white/30 focus:border-tertiary/50 focus:ring-0 focus:outline-none transition-colors pr-12 shadow-[0_0_15px_rgba(214,186,255,0.05)]" placeholder="What does the day hold? Enter your focus..." />
+                    <span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-tertiary/50">psychology</span>
+                </div>
+
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-primary-container/20 border border-tertiary/20 rounded-full text-xs uppercase tracking-widest text-tertiary">
+                    <span class="material-symbols-outlined text-sm animate-pulse">auto_awesome</span>
+                    Tap a card to reveal your destiny
+                </div>
+            </div>
+
+            <!-- Card Spread (3D Interactive Grid) -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6 md:gap-8 w-full max-w-4xl px-4 perspective-1000 mt-2 mb-8">
+                <!-- Card 1 -->
+                <div class="group relative aspect-[2/3] w-full transform -rotate-6 hover:rotate-0 hover:-translate-y-4 transition-all duration-500 cursor-pointer" onclick="handleCardDraw(this)">
+                    <div class="w-full h-full transform-style-3d transition-transform duration-700 relative rounded-2xl overflow-hidden glass-card tarot-back-pattern flex items-center justify-center border border-tertiary/20">
+                        <span class="material-symbols-outlined text-4xl text-tertiary/30 group-hover:text-tertiary/70 transition-colors">flare</span>
+                    </div>
+                </div>
+                <!-- Card 2 -->
+                <div class="group relative aspect-[2/3] w-full transform -rotate-2 hover:rotate-0 hover:-translate-y-4 transition-all duration-500 cursor-pointer" onclick="handleCardDraw(this)">
+                    <div class="w-full h-full transform-style-3d transition-transform duration-700 relative rounded-2xl overflow-hidden glass-card tarot-back-pattern flex items-center justify-center border border-tertiary/20">
+                        <span class="material-symbols-outlined text-4xl text-tertiary/30 group-hover:text-tertiary/70 transition-colors">dark_mode</span>
+                    </div>
+                </div>
+                <!-- Card 3 (Center Card) -->
+                <div class="group relative aspect-[2/3] w-full transform hover:-translate-y-4 transition-all duration-500 cursor-pointer md:scale-105" onclick="handleCardDraw(this)">
+                    <div class="w-full h-full transform-style-3d transition-transform duration-700 relative rounded-2xl overflow-hidden glass-card tarot-back-pattern flex items-center justify-center border border-tertiary/30 shadow-[0_0_20px_rgba(233,195,73,0.15)]">
+                        <span class="material-symbols-outlined text-4xl text-tertiary/40 group-hover:text-tertiary/75 transition-colors">brightness_high</span>
+                    </div>
+                </div>
+                <!-- Card 4 -->
+                <div class="group relative aspect-[2/3] w-full transform rotate-2 hover:rotate-0 hover:-translate-y-4 transition-all duration-500 cursor-pointer" onclick="handleCardDraw(this)">
+                    <div class="w-full h-full transform-style-3d transition-transform duration-700 relative rounded-2xl overflow-hidden glass-card tarot-back-pattern flex items-center justify-center border border-tertiary/20">
+                        <span class="material-symbols-outlined text-4xl text-tertiary/30 group-hover:text-tertiary/70 transition-colors">cyclone</span>
+                    </div>
+                </div>
+                <!-- Card 5 -->
+                <div class="group relative aspect-[2/3] w-full transform rotate-6 hover:rotate-0 hover:-translate-y-4 transition-all duration-500 cursor-pointer" onclick="handleCardDraw(this)">
+                    <div class="w-full h-full transform-style-3d transition-transform duration-700 relative rounded-2xl overflow-hidden glass-card tarot-back-pattern flex items-center justify-center border border-tertiary/20">
+                        <span class="material-symbols-outlined text-4xl text-tertiary/30 group-hover:text-tertiary/70 transition-colors">all_inclusive</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aesthetic moon phases indicator -->
+            <div class="mt-4 flex items-center gap-4 opacity-75">
+                <div class="h-[1px] w-16 bg-gradient-to-r from-transparent to-tertiary/30"></div>
+                <div class="moon-phase-anim flex items-center justify-center">
+                    <span class="material-symbols-outlined text-tertiary text-2xl">auto_stories</span>
+                </div>
+                <div class="h-[1px] w-16 bg-gradient-to-l from-transparent to-tertiary/30"></div>
+            </div>
+        </section>
+
+        <!-- Tab 2: Journal -->
+        <section id="tab-journal" class="w-full max-w-4xl hidden fade-in">
+            <div class="text-center mb-6 space-y-2">
+                <h2 class="font-headline text-3xl text-on-surface font-semibold">Your Sacred Journal</h2>
+                <p class="text-on-surface-variant max-w-md mx-auto text-sm font-light">
+                    Review and reflect on your past draws. Consult the AI oracle to synthesize and find patterns in your spiritual journey.
+                </p>
+                
+                <!-- AI reflection consultation block -->
+                <div class="pt-3 pb-2 flex justify-center">
+                    <button onclick="getAIInsight()" class="px-6 py-2.5 bg-gradient-to-r from-primary-container via-purple-950 to-primary-container border border-tertiary/30 hover:border-tertiary/60 rounded-full text-xs font-semibold uppercase tracking-wider text-tertiary flex items-center gap-2 active:scale-95 transition-all shadow-[0_0_15px_rgba(233,195,73,0.15)]">
+                        <span class="material-symbols-outlined animate-spin text-sm hidden" id="ai-insight-spinner">rotate_right</span>
+                        <span class="material-symbols-outlined text-sm" id="ai-insight-icon">psychology</span>
+                        Synthesize Journal with Gemini AI
+                    </button>
+                </div>
+            </div>
+
+            <!-- AI Journal Analysis Presentation Panel -->
+            <div id="ai-insight-panel" class="w-full mb-8 px-4 hidden">
+                <div class="glass-card rounded-2xl p-6 border-2 border-tertiary/20 relative overflow-hidden bg-gradient-to-br from-primary-container/20 to-black/40">
+                    <div class="absolute top-4 right-4 flex items-center gap-2">
+                        <span class="text-[9px] uppercase tracking-widest text-tertiary font-bold bg-white/5 border border-tertiary/10 px-2 py-0.5 rounded-full">Gemini Insights</span>
+                        <button onclick="closeAIInsightPanel()" class="text-on-surface-variant hover:text-tertiary transition-colors"><span class="material-symbols-outlined text-sm">close</span></button>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <span class="material-symbols-outlined text-4xl text-tertiary/80 mt-1">auto_awesome</span>
+                        <div class="space-y-3">
+                            <h4 class="font-headline text-xl text-tertiary font-semibold">Message from the Cosmos</h4>
+                            <div class="text-sm font-light text-on-surface/90 leading-relaxed text-justify space-y-2 pr-6" id="ai-insight-text">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="journal-entries" class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full px-4">
+                <!-- Loaded Dynamically -->
+            </div>
+
+            <div id="journal-empty" class="text-center py-16 text-on-surface-variant space-y-4 hidden">
+                <span class="material-symbols-outlined text-6xl text-tertiary/30">history_edu</span>
+                <p class="font-light text-sm">No journal entries found. Draw a card to make your first entry.</p>
+            </div>
+        </section>
+
+        <!-- Tab 3: Library -->
+        <section id="tab-library" class="w-full max-w-4xl hidden fade-in">
+            <div class="text-center mb-8 space-y-2">
+                <h2 class="font-headline text-3xl text-on-surface font-semibold">The Tarot Library</h2>
+                <p class="text-on-surface-variant max-w-md mx-auto text-sm font-light">
+                    Browse the major arcana cards available in your deck and discover their deep archetypal meanings.
+                </p>
+            </div>
+
+            <div id="library-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-6 px-4">
+                <!-- Loaded Dynamically -->
+            </div>
+        </section>
+
+        <!-- Tab 4: Settings -->
+        <section id="tab-settings" class="w-full max-w-xl hidden fade-in">
+            <div class="text-center mb-8 space-y-2">
+                <h2 class="font-headline text-3xl text-on-surface font-semibold">Settings & Alchemy</h2>
+                <p class="text-on-surface-variant max-w-md mx-auto text-sm font-light">
+                    Configure your Gemini API key to unlock personalized, questions-driven readings and journal analysis.
+                </p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-6 space-y-6 border border-tertiary/10">
+                <!-- Gemini API Key configuration -->
+                <div class="space-y-3 border-b border-white/5 pb-5">
+                    <div class="flex items-center justify-between">
+                        <div class="space-y-1">
+                            <h4 class="font-medium text-on-surface flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-sm text-tertiary">vpn_key</span>
+                                Gemini API Key
+                            </h4>
+                            <p class="text-xs text-on-surface-variant">Stored locally in your browser's localStorage</p>
+                        </div>
+                        <a href="https://aistudio.google.com/" target="_blank" class="text-xs text-tertiary hover:underline flex items-center gap-0.5">
+                            Get Key <span class="material-symbols-outlined text-[10px]">open_in_new</span>
+                        </a>
+                    </div>
+                    <div class="relative">
+                        <input id="api-key-input" type="password" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-on-surface focus:border-tertiary/50 focus:ring-0 focus:outline-none transition-colors" placeholder="AI Studio Gemini API Key..." />
+                        <button onclick="saveApiKey()" class="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1 bg-tertiary text-black text-xs font-semibold rounded-lg hover:brightness-110 active:scale-95 transition-all uppercase">
+                            Save
+                        </button>
+                    </div>
+                    <p id="api-key-status" class="text-[10px] text-white/40"></p>
+                </div>
+
+                <!-- Sounds Option -->
+                <div class="flex items-center justify-between border-b border-white/5 pb-4">
+                    <div class="space-y-1">
+                        <h4 class="font-medium text-on-surface">Celestial Audio</h4>
+                        <p class="text-xs text-on-surface-variant">Play synthesized chimes during card interactions</p>
+                    </div>
+                    <button id="btn-sound-toggle" onclick="toggleSound()" class="px-4 py-2 rounded-full border border-tertiary/30 text-tertiary hover:bg-tertiary/10 active:scale-95 transition-all text-xs font-semibold uppercase tracking-wider">
+                        Enabled
+                    </button>
+                </div>
+
+                <!-- Custom Theme Options -->
+                <div class="flex items-center justify-between border-b border-white/5 pb-4">
+                    <div class="space-y-1">
+                        <h4 class="font-medium text-on-surface">Nebula Hue</h4>
+                        <p class="text-xs text-on-surface-variant">Change the background cosmic gradient color</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="changeHue('purple')" class="w-8 h-8 rounded-full border border-tertiary bg-purple-950 flex items-center justify-center text-xs text-tertiary font-bold">P</button>
+                        <button onclick="changeHue('blue')" class="w-8 h-8 rounded-full border border-transparent bg-blue-950 hover:border-tertiary/50 flex items-center justify-center text-xs text-blue-300 font-bold">B</button>
+                        <button onclick="changeHue('emerald')" class="w-8 h-8 rounded-full border border-transparent bg-emerald-950 hover:border-tertiary/50 flex items-center justify-center text-xs text-emerald-300 font-bold">E</button>
+                    </div>
+                </div>
+
+                <!-- Clear Data -->
+                <div class="flex items-center justify-between">
+                    <div class="space-y-1">
+                        <h4 class="font-medium text-on-surface">Reset Database</h4>
+                        <p class="text-xs text-on-surface-variant">Clear all your journal entries from localStorage</p>
+                    </div>
+                    <button onclick="clearJournal()" class="px-4 py-2 rounded-full border border-red-500/30 text-red-400 hover:bg-red-500/10 active:scale-95 transition-all text-xs font-semibold uppercase tracking-wider">
+                        Clear Data
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal for Card Draw / Details (Hidden Initially) -->
+    <div class="fixed inset-0 z-[60] bg-surface-dim/85 backdrop-blur-[24px] hidden flex items-center justify-center p-4 transition-opacity duration-300 opacity-0" id="card-reveal-overlay">
+        <div class="max-w-md w-full glass-card rounded-3xl p-6 md:p-8 text-center space-y-6 transform scale-90 transition-transform duration-300 overflow-y-auto max-h-[90vh] border border-tertiary/30 shadow-[0_0_40px_rgba(233,195,73,0.25)] relative" id="reveal-content">
+            
+            <!-- Close icon top-right -->
+            <button onclick="closeReveal()" class="absolute top-4 right-4 text-on-surface-variant hover:text-tertiary transition-colors">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+
+            <!-- Card Image and Border -->
+            <div class="w-full aspect-[2/3] max-w-[280px] mx-auto rounded-2xl overflow-hidden shadow-[0_0_30px_rgba(0,0,0,0.6)] relative group">
+                <img id="reveal-img" class="w-full h-full object-cover" src="" alt="Tarot Card Face"/>
+                <div class="absolute inset-0 border-2 border-tertiary/40 rounded-2xl pointer-events-none"></div>
+            </div>
+
+            <!-- Card Info -->
+            <div class="space-y-3">
+                <div class="inline-block px-3 py-1 bg-white/5 border border-tertiary/20 rounded-full text-[10px] tracking-[0.2em] text-tertiary font-bold uppercase" id="reveal-num">
+                    XVIII
+                </div>
+                <h3 class="font-headline text-3xl text-tertiary font-bold" id="reveal-title">The Moon</h3>
+                <p class="text-xs uppercase tracking-widest text-on-surface-variant" id="reveal-keywords">Illusion • Intuition • Dreams</p>
+                
+                <!-- Loading State overlay for AI processing -->
+                <div id="ai-loading-container" class="hidden flex flex-col items-center justify-center py-6 space-y-3">
+                    <span class="material-symbols-outlined text-4xl text-tertiary animate-spin">rotate_right</span>
+                    <p class="text-xs uppercase tracking-widest text-tertiary/80 animate-pulse">Gazing into the cosmos...</p>
+                </div>
+
+                <!-- Reading content -->
+                <p class="text-sm text-on-surface/90 pt-2 font-light leading-relaxed text-justify px-2 space-y-2 max-h-[220px] overflow-y-auto" id="reveal-desc">
+                    This card signifies a time of uncertainty, illusions, and subconscious dreams. Not everything is as it appears...
+                </p>
+            </div>
+
+            <!-- Notes Section for new draw -->
+            <div id="reveal-notes-section" class="space-y-2 text-left">
+                <label for="draw-note" class="text-xs font-semibold text-tertiary uppercase tracking-wider">Reflections & Notes</label>
+                <textarea id="draw-note" rows="3" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:border-tertiary/50 focus:ring-0 focus:outline-none transition-colors" placeholder="How does this card speak to your life right now? Write your thoughts here..."></textarea>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="space-y-2 pt-2">
+                <button id="btn-save-journal" class="w-full py-3.5 bg-gradient-to-r from-tertiary/90 to-tertiary text-black font-semibold rounded-xl uppercase tracking-widest hover:brightness-110 active:scale-95 transition-all text-xs" onclick="journalCurrentDraw()">
+                    Journal this Draw
+                </button>
+                <button class="w-full py-3 bg-white/5 text-on-surface hover:bg-white/10 font-semibold rounded-xl uppercase tracking-widest active:scale-95 transition-all text-[11px] border border-white/10" onclick="closeReveal()">
+                    Back to Heavens
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 w-full z-50 rounded-t-2xl bg-secondary-container/30 backdrop-blur-2xl border-t border-tertiary/10 shadow-[0_-4px_30px_rgba(0,0,0,0.4)] flex justify-around items-center h-20 px-4 pb-safe">
+        <button id="nav-draw" onclick="switchTab('draw')" class="flex flex-col items-center justify-center gap-1 text-tertiary bg-white/5 border border-tertiary/20 rounded-full px-5 py-2 active:scale-90 transition-all duration-300">
+            <span class="material-symbols-outlined" style="font-size: 22px;">auto_awesome</span>
+            <span class="text-[10px] uppercase font-bold tracking-wider">Draw</span>
+        </button>
+        <button id="nav-journal" onclick="switchTab('journal')" class="flex flex-col items-center justify-center gap-1 text-on-secondary-container hover:text-tertiary transition-all active:scale-90 duration-300 px-4 py-2">
+            <span class="material-symbols-outlined" style="font-size: 22px;">history_edu</span>
+            <span class="text-[10px] uppercase font-bold tracking-wider">Journal</span>
+        </button>
+        <button id="nav-library" onclick="switchTab('library')" class="flex flex-col items-center justify-center gap-1 text-on-secondary-container hover:text-tertiary transition-all active:scale-90 duration-300 px-4 py-2">
+            <span class="material-symbols-outlined" style="font-size: 22px;">menu_book</span>
+            <span class="text-[10px] uppercase font-bold tracking-wider">Library</span>
+        </button>
+    </nav>
+
+    <!-- Star Particle Script & Application Logic -->
+    <script type="module">
+        import { GoogleGenerativeAI } from "@google/generative-ai";
+
+        // --- Tarot Deck Database ---
+        const deck = [
+            {
+                id: "the_star",
+                title: "The Star",
+                keywords: "Hope • Inspiration • Renewal",
+                number: "XVII",
+                description: "This card signifies a period of spiritual growth, renewed faith, and cosmic guidance. Trust in the path the universe is unfolding for you. A beacon of light is emerging from the dark night of your soul, offering inspiration, clarity of purpose, and deep emotional healing.",
+                image: "/images/the_star.jpg"
+            },
+            {
+                id: "the_moon",
+                title: "The Moon",
+                keywords: "Illusion • Fear • Intuition • Dreams",
+                number: "XVIII",
+                description: "This card signifies a time of uncertainty, illusions, and subconscious dreams. Not everything is as it appears; trust your intuition and look deeper into the shadows of your mind. Let go of fear and anxiety, and let your inner compass guide you through the darkness.",
+                image: "/images/the_moon.jpg"
+            },
+            {
+                id: "the_sun",
+                title: "The Sun",
+                keywords: "Success • Radiance • Joy • Vitality",
+                number: "XIX",
+                description: "This card represents abundant vitality, clarity, success, and pure joy. The light of the sun is shining down upon your path, bringing happiness, truth, and warmth. Align yourself with positivity, share your radiance with the world, and celebrate your achievements.",
+                image: "/images/the_sun.jpg"
+            }
+        ];
+
+        // --- State Management ---
+        let currentDraw = null;
+        let soundEnabled = localStorage.getItem('sound_enabled') !== 'false';
+        let currentHue = localStorage.getItem('nebula_hue') || 'purple';
+
+        // Load & Initialize Gemini API Key
+        let apiKey = localStorage.getItem('gemini_api_key') || '';
+        document.getElementById('api-key-input').value = apiKey;
+        updateKeyStatusText();
+
+        function saveApiKey() {
+            const val = document.getElementById('api-key-input').value.trim();
+            localStorage.setItem('gemini_api_key', val);
+            apiKey = val;
+            updateKeyStatusText();
+            
+            if (soundEnabled) playCelestialChime();
+        }
+
+        function updateKeyStatusText() {
+            const statusEl = document.getElementById('api-key-status');
+            if (apiKey) {
+                statusEl.innerText = "✓ API Key active. Personalized AI Readings unlocked!";
+                statusEl.className = "text-[10px] text-emerald-400 font-medium";
+            } else {
+                statusEl.innerText = "⚠ No API Key configured. Fallback to standard interpretations.";
+                statusEl.className = "text-[10px] text-white/40";
+            }
+        }
+
+        // Initialize Settings UI state
+        document.getElementById('btn-sound-toggle').innerText = soundEnabled ? 'Enabled' : 'Disabled';
+        changeHue(currentHue, false);
+
+        // Web Audio Synthesizer for premium chimes
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playCelestialChime() {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc1.connect(gain);
+                osc2.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                // Elegant celestial high chime chord (harmonic minor root + fifth)
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(880, audioCtx.currentTime); // A5
+                osc1.frequency.exponentialRampToValueAtTime(1320, audioCtx.currentTime + 0.3); // E6
+
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(1100, audioCtx.currentTime); // C#6
+                osc2.frequency.exponentialRampToValueAtTime(1760, audioCtx.currentTime + 0.4); // A6
+
+                gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 2.0);
+
+                osc1.start();
+                osc2.start();
+                osc1.stop(audioCtx.currentTime + 2.0);
+                osc2.stop(audioCtx.currentTime + 2.0);
+            } catch (err) {
+                console.error("Audio Web API error:", err);
+            }
+        }
+
+        // --- Starry Canvas Background ---
+        const canvas = document.getElementById('stars-canvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            const count = Math.floor((canvas.width * canvas.height) / 8000);
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 1.5 + 0.5,
+                    opacity: Math.random(),
+                    speed: Math.random() * 0.015 + 0.005
+                });
+            }
+        }
+
+        function drawStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ffffff';
+            stars.forEach(star => {
+                ctx.globalAlpha = Math.abs(Math.sin(star.opacity));
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+                star.opacity += star.speed;
+            });
+            ctx.globalAlpha = 1.0;
+            requestAnimationFrame(drawStars);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        drawStars();
+
+        // Gentle parallax on canvas stars based on mouse
+        document.addEventListener('mousemove', (e) => {
+            const mouseX = (e.clientX / window.innerWidth) - 0.5;
+            const mouseY = (e.clientY / window.innerHeight) - 0.5;
+            canvas.style.transform = `translate(${mouseX * 10}px, ${mouseY * 10}px)`;
+        });
+
+        // --- Navigation ---
+        function switchTab(tabName) {
+            // Hide all tabs
+            ['draw', 'journal', 'library', 'settings'].forEach(tab => {
+                document.getElementById(`tab-${tab}`).classList.add('hidden');
+            });
+            // Show requested tab
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            // Reset navigation tab button styling
+            const navButtons = {
+                draw: document.getElementById('nav-draw'),
+                journal: document.getElementById('nav-journal'),
+                library: document.getElementById('nav-library')
+            };
+
+            Object.entries(navButtons).forEach(([key, btn]) => {
+                if (!btn) return;
+                if (key === tabName) {
+                    btn.className = "flex flex-col items-center justify-center gap-1 text-tertiary bg-white/5 border border-tertiary/20 rounded-full px-5 py-2 active:scale-90 transition-all duration-300";
+                } else {
+                    btn.className = "flex flex-col items-center justify-center gap-1 text-on-secondary-container hover:text-tertiary transition-all active:scale-90 duration-300 px-4 py-2";
+                }
+            });
+
+            // Specific tab operations
+            if (tabName === 'journal') {
+                renderJournal();
+            } else if (tabName === 'library') {
+                renderLibrary();
+            }
+
+            // Synthesize subtle select sound
+            if (soundEnabled) {
+                try {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, audioCtx.currentTime); // A4
+                    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.02, audioCtx.currentTime + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.15);
+                } catch(e){}
+            }
+        }
+
+        // --- Card Draw Logic ---
+        async function handleCardDraw(element) {
+            if (currentDraw) return; // Prevent clicking multiple while active
+
+            // Add spinning flip 3D animation to card back
+            const innerCard = element.firstElementChild;
+            innerCard.style.transition = 'all 1.0s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+            innerCard.style.transform = 'rotateY(180deg) scale(1.05)';
+            
+            // Randomly select card
+            currentDraw = deck[Math.floor(Math.random() * deck.length)];
+            playCelestialChime();
+
+            // Populate reveal modal elements
+            document.getElementById('reveal-img').src = currentDraw.image;
+            document.getElementById('reveal-img').alt = currentDraw.title;
+            document.getElementById('reveal-num').innerText = currentDraw.number;
+            document.getElementById('reveal-title').innerText = currentDraw.title;
+            document.getElementById('reveal-keywords').innerText = currentDraw.keywords;
+            
+            // Notes reset
+            document.getElementById('draw-note').value = '';
+            document.getElementById('reveal-notes-section').classList.remove('hidden');
+            document.getElementById('btn-save-journal').classList.remove('hidden');
+
+            const overlay = document.getElementById('card-reveal-overlay');
+            const content = document.getElementById('reveal-content');
+            
+            // Show overlay immediately with loading state
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            setTimeout(() => {
+                overlay.style.opacity = '1';
+                content.classList.remove('scale-90');
+                content.classList.add('scale-100');
+            }, 50);
+
+            const descEl = document.getElementById('reveal-desc');
+            const loaderEl = document.getElementById('ai-loading-container');
+            const userQuestion = document.getElementById('user-question').value.trim();
+
+            if (apiKey) {
+                // If API Key is present, generate a custom reading using Gemini
+                descEl.innerText = "";
+                descEl.classList.add('hidden');
+                loaderEl.classList.remove('hidden');
+
+                try {
+                    const genAI = new GoogleGenerativeAI(apiKey);
+                    // Use the latest recommended model
+                    const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
+                    
+                    const prompt = `You are a highly intuitive, poetic, and mysterious Tarot reader. 
+The user is drawing a card to gain insight. 
+
+User's Question: "${userQuestion || 'What guidance does the cosmos have for me today?'}"
+Card Drawn: ${currentDraw.title} (${currentDraw.number} - ${currentDraw.keywords})
+
+Provide a personalized tarot reading.
+Address the user directly. Be mystical, comforting, and insightful. 
+Synthesize the meaning of ${currentDraw.title} specifically in the context of their question/situation.
+Structure the response with 2-3 short, beautiful paragraphs.
+Do not output any markdown headings or intro/outro text, just the reading itself.`;
+
+                    const result = await model.generateContent(prompt);
+                    const reading = result.response.text();
+                    
+                    // Populate dynamic reading
+                    descEl.innerHTML = reading.replace(/\n\n/g, '<br/><br/>');
+                    currentDraw.interpretation = reading; // Cache reading text for the journal entry
+                } catch (err) {
+                    console.error("Gemini API Error:", err);
+                    // Fallback on error
+                    descEl.innerHTML = `<i>The cosmic links faltered (${err.message || 'API error'}). The ancient meaning stands:</i><br/><br/>` + currentDraw.description;
+                    currentDraw.interpretation = currentDraw.description;
+                } finally {
+                    loaderEl.classList.add('hidden');
+                    descEl.classList.remove('hidden');
+                }
+            } else {
+                // Fallback to local static description if no API key is set
+                loaderEl.classList.add('hidden');
+                descEl.classList.remove('hidden');
+                descEl.innerHTML = `<i>Configure a Gemini API Key in Settings for personalized readings.</i><br/><br/>` + currentDraw.description;
+                currentDraw.interpretation = currentDraw.description;
+            }
+        }
+
+        function closeReveal() {
+            const overlay = document.getElementById('card-reveal-overlay');
+            const content = document.getElementById('reveal-content');
+
+            overlay.style.opacity = '0';
+            content.classList.add('scale-90');
+            content.classList.remove('scale-100');
+
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+                
+                // If we were on draw tab, reload state to reset cards
+                if (!document.getElementById('tab-draw').classList.contains('hidden')) {
+                    currentDraw = null;
+                    document.getElementById('user-question').value = ''; // Reset question input
+                    // Reset all cards in spread
+                    const cards = document.querySelectorAll('.transform-style-3d');
+                    cards.forEach(c => {
+                        c.style.transform = '';
+                    });
+                }
+            }, 300);
+        }
+
+        // --- Journal Storage ---
+        function journalCurrentDraw() {
+            if (!currentDraw) return;
+
+            const noteText = document.getElementById('draw-note').value.trim();
+            const entry = {
+                id: Date.now(),
+                cardId: currentDraw.id,
+                title: currentDraw.title,
+                number: currentDraw.number,
+                keywords: currentDraw.keywords,
+                image: currentDraw.image,
+                note: noteText,
+                interpretation: currentDraw.interpretation,
+                date: new Date().toLocaleDateString(undefined, { 
+                    month: 'short', 
+                    day: 'numeric', 
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })
+            };
+
+            const entries = JSON.parse(localStorage.getItem('tarot_journal') || '[]');
+            entries.unshift(entry); // Newest first
+            localStorage.setItem('tarot_journal', JSON.stringify(entries));
+
+            closeReveal();
+            
+            // Subtle transition to Journal Tab
+            setTimeout(() => {
+                switchTab('journal');
+            }, 350);
+        }
+
+        function renderJournal() {
+            const container = document.getElementById('journal-entries');
+            const emptyEl = document.getElementById('journal-empty');
+            const entries = JSON.parse(localStorage.getItem('tarot_journal') || '[]');
+
+            container.innerHTML = '';
+            
+            if (entries.length === 0) {
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+            emptyEl.classList.add('hidden');
+
+            entries.forEach(entry => {
+                const card = document.createElement('div');
+                card.className = 'glass-card rounded-2xl p-5 flex gap-4 border border-tertiary/10 relative group hover:border-tertiary/30 transition-all cursor-pointer';
+                card.onclick = (e) => {
+                    // Prevent trigger if they click delete button
+                    if (e.target.closest('.delete-btn')) return;
+                    showJournalEntryDetails(entry);
+                };
+                
+                card.innerHTML = `
+                    <div class="w-16 h-24 rounded-lg overflow-hidden border border-tertiary/20 flex-shrink-0">
+                        <img src="${entry.image}" class="w-full h-full object-cover" alt="${entry.title}"/>
+                    </div>
+                    <div class="flex-grow min-w-0 space-y-1">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <h4 class="font-headline text-base font-bold text-tertiary">${entry.title}</h4>
+                                <p class="text-[9px] text-on-surface-variant uppercase tracking-wider">${entry.keywords}</p>
+                            </div>
+                            <span class="text-[9px] text-tertiary/60 font-semibold bg-white/5 px-2 py-0.5 rounded-full">${entry.number}</span>
+                        </div>
+                        <p class="text-xs text-on-surface-variant font-light line-clamp-2 italic">${entry.note ? `"${entry.note}"` : 'No reflection notes.'}</p>
+                        <p class="text-[9px] text-white/40 pt-1 flex items-center gap-1 font-medium">
+                            <span class="material-symbols-outlined text-[10px]">calendar_today</span> ${entry.date}
+                        </p>
+                    </div>
+                    <button onclick="deleteJournalEntry(${entry.id})" class="delete-btn absolute top-3 right-3 text-white/30 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-white/5 rounded-full">
+                        <span class="material-symbols-outlined text-xs">delete</span>
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function showJournalEntryDetails(entry) {
+            document.getElementById('reveal-img').src = entry.image;
+            document.getElementById('reveal-img').alt = entry.title;
+            document.getElementById('reveal-num').innerText = entry.number;
+            document.getElementById('reveal-title').innerText = entry.title;
+            document.getElementById('reveal-keywords').innerText = entry.keywords;
+            document.getElementById('reveal-desc').innerHTML = `
+                <div class="space-y-4">
+                    <div>
+                        <span class="text-[10px] text-tertiary uppercase tracking-wider font-semibold">Your Notes:</span>
+                        <p class="text-xs italic text-on-surface-variant pt-0.5">${entry.note || 'No notes written.'}</p>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-tertiary uppercase tracking-wider font-semibold">Cosmic Interpretation:</span>
+                        <p class="text-xs text-on-surface pt-1 leading-relaxed text-justify">${entry.interpretation || 'No reading stored.'}</p>
+                    </div>
+                </div>
+            `;
+            
+            // Hide edit area and journal action button since it's historical
+            document.getElementById('reveal-notes-section').classList.add('hidden');
+            document.getElementById('btn-save-journal').classList.add('hidden');
+
+            const overlay = document.getElementById('card-reveal-overlay');
+            const content = document.getElementById('reveal-content');
+            
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            setTimeout(() => {
+                overlay.style.opacity = '1';
+                content.classList.remove('scale-90');
+                content.classList.add('scale-100');
+            }, 50);
+        }
+
+        function deleteJournalEntry(id) {
+            let entries = JSON.parse(localStorage.getItem('tarot_journal') || '[]');
+            entries = entries.filter(e => e.id !== id);
+            localStorage.setItem('tarot_journal', JSON.stringify(entries));
+            renderJournal();
+        }
+
+        function clearJournal() {
+            if (confirm("Are you sure you want to permanently delete all journal entries?")) {
+                localStorage.removeItem('tarot_journal');
+                alert("Journal reset successfully.");
+                renderJournal();
+            }
+        }
+
+        // --- AI Journal Analysis (Synthesizer) ---
+        async function getAIInsight() {
+            const panel = document.getElementById('ai-insight-panel');
+            const textEl = document.getElementById('ai-insight-text');
+            const icon = document.getElementById('ai-insight-icon');
+            const spinner = document.getElementById('ai-insight-spinner');
+
+            if (!apiKey) {
+                alert("Please configure your Gemini API Key in the Settings tab to synthesize your journal.");
+                switchTab('settings');
+                return;
+            }
+
+            const entries = JSON.parse(localStorage.getItem('tarot_journal') || '[]');
+            if (entries.length === 0) {
+                alert("Your journal is empty. Draw a card and record your notes first!");
+                return;
+            }
+
+            // Show spinner & disable button interactions
+            icon.classList.add('hidden');
+            spinner.classList.remove('hidden');
+
+            // Format past cards history text
+            let historyText = "";
+            entries.slice(0, 5).forEach((e, idx) => {
+                historyText += `Entry ${idx + 1}: Date=${e.date}, Card=${e.title}, Note="${e.note || ''}", Reading="${e.interpretation.slice(0, 200)}..."\n`;
+            });
+
+            try {
+                const genAI = new GoogleGenerativeAI(apiKey);
+                const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
+                
+                const prompt = `You are a celestial mentor and spiritual guide. 
+Analyze the user's recent Tarot journal history of card draws and their reflections:
+${historyText}
+
+Identify the core recurring themes, spiritual lessons, and developmental phases they are going through.
+Present your analysis as a compassionate, illuminating message from the cosmos. 
+Highlight 2-3 key insights or recommendations for their personal growth.
+Limit your response to 2-3 short paragraphs. Keep it encouraging.`;
+
+                const result = await model.generateContent(prompt);
+                const responseText = result.response.text();
+
+                // Display
+                textEl.innerHTML = responseText.replace(/\n\n/g, '<br/><br/>');
+                panel.classList.remove('hidden');
+                
+                // Play chord
+                if (soundEnabled) playCelestialChime();
+            } catch (err) {
+                console.error("AI Insight Error:", err);
+                alert("Failed to consult the oracle: " + err.message);
+            } finally {
+                icon.classList.remove('hidden');
+                spinner.classList.add('hidden');
+            }
+        }
+
+        function closeAIInsightPanel() {
+            document.getElementById('ai-insight-panel').classList.add('hidden');
+        }
+
+        // --- Library Tab ---
+        function renderLibrary() {
+            const container = document.getElementById('library-grid');
+            container.innerHTML = '';
+
+            deck.forEach(card => {
+                const el = document.createElement('div');
+                el.className = 'glass-card glass-card-hover rounded-2xl overflow-hidden border border-tertiary/10 cursor-pointer flex flex-col items-center p-4 text-center';
+                el.onclick = () => showLibraryCardDetails(card);
+                el.innerHTML = `
+                    <div class="w-full aspect-[2/3] max-w-[180px] rounded-xl overflow-hidden shadow-lg border border-tertiary/10 relative mb-4">
+                        <img src="${card.image}" class="w-full h-full object-cover" alt="${card.title}"/>
+                    </div>
+                    <span class="text-[10px] text-tertiary/70 tracking-[0.15em] uppercase font-bold mb-1">${card.number}</span>
+                    <h4 class="font-headline text-xl text-on-surface font-semibold mb-1">${card.title}</h4>
+                    <p class="text-[10px] text-on-surface-variant uppercase tracking-wider">${card.keywords}</p>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        function showLibraryCardDetails(card) {
+            // Re-use current draw details but hide the input area and journal button
+            document.getElementById('reveal-img').src = card.image;
+            document.getElementById('reveal-img').alt = card.title;
+            document.getElementById('reveal-num').innerText = card.number;
+            document.getElementById('reveal-title').innerText = card.title;
+            document.getElementById('reveal-keywords').innerText = card.keywords;
+            document.getElementById('reveal-desc').innerText = card.description;
+            
+            // Hide note input and journal action for library browsing
+            document.getElementById('reveal-notes-section').classList.add('hidden');
+            document.getElementById('btn-save-journal').classList.add('hidden');
+
+            const overlay = document.getElementById('card-reveal-overlay');
+            const content = document.getElementById('reveal-content');
+            
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            setTimeout(() => {
+                overlay.style.opacity = '1';
+                content.classList.remove('scale-90');
+                content.classList.add('scale-100');
+            }, 50);
+        }
+
+        // --- Settings Utilities ---
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            localStorage.setItem('sound_enabled', soundEnabled);
+            document.getElementById('btn-sound-toggle').innerText = soundEnabled ? 'Enabled' : 'Disabled';
+            
+            if (soundEnabled) {
+                playCelestialChime();
+            }
+        }
+
+        function changeHue(hueName, save = true) {
+            if (save) {
+                localStorage.setItem('nebula_hue', hueName);
+            }
+            
+            const body = document.body;
+            if (hueName === 'blue') {
+                body.style.background = 'radial-gradient(circle at 50% 50%, #0d285a 0%, #080f1e 80%)';
+            } else if (hueName === 'emerald') {
+                body.style.background = 'radial-gradient(circle at 50% 50%, #062f1c 0%, #060e0a 80%)';
+            } else {
+                body.style.background = 'radial-gradient(circle at 50% 50%, #200742 0%, #0e0f0c 80%)';
+            }
+        }
+
+        // Expose functions globally to support inline HTML event attributes
+        window.switchTab = switchTab;
+        window.handleCardDraw = handleCardDraw;
+        window.closeReveal = closeReveal;
+        window.journalCurrentDraw = journalCurrentDraw;
+        window.deleteJournalEntry = deleteJournalEntry;
+        window.clearJournal = clearJournal;
+        window.toggleSound = toggleSound;
+        window.changeHue = changeHue;
+        window.saveApiKey = saveApiKey;
+        window.getAIInsight = getAIInsight;
+        window.closeAIInsightPanel = closeAIInsightPanel;
+    </script>
+</body>
+</html>
